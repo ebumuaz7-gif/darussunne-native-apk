@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>body{font-family:sans-serif;background:#FAF8F2;color:#1A1A1A;margin:0;padding:14px}.hdr{text-align:center;color:#0B3B24;padding:10px 0 16px}.btn-ara{width:100%;padding:16px;background:#7D6608;color:#fff;border:none;border-radius:10px;font-size:17px;font-weight:bold;margin-bottom:14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.kat{padding:22px 10px;border:none;border-radius:12px;color:#fff;font-size:17px;font-weight:bold}.item{background:#EFECE6;padding:14px;border-radius:10px;margin-bottom:10px}.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.nav{background:#0B3B24;color:#fff;border:none;padding:10px 14px;border-radius:8px;font-weight:bold}.metin{background:#fff;padding:14px;border-radius:10px;line-height:1.7;font-size:16px;white-space:pre-wrap}.dipnot{margin-top:12px;padding-top:10px;border-top:1px solid #ccc;font-size:14px;color:#444}input{width:72%;padding:12px;border:1px solid #bbb;border-radius:8px;font-size:16px}</style></head><body>
+<div id="v-ana"><div class="hdr"><h2>DARU'S-SUNNE ILMI KULLIYATI</h2><p>Ebu Muaz Seyfullah el-Cubukabadi</p></div>
+<button class="btn-ara" onclick="ekran('v-ara')">KULLIYATTA ARA</button>
+<div class="grid">
+<button class="kat" style="background:#0B3B24" onclick="katAc('Akide','AKIDE')">AKIDE</button>
+<button class="kat" style="background:#145A32" onclick="katAc('Ahlak','AHLAK')">AHLAK</button>
+<button class="kat" style="background:#1B4F72" onclick="katAc('Hadis','HADIS')">HADIS</button>
+<button class="kat" style="background:#4A235A" onclick="katAc('Fıkıh','FIKIH')">FIKIH</button>
+<button class="kat" style="background:#7E5109" onclick="katAc('Tefsir','TEFSIR')">TEFSIR</button>
+<button class="kat" style="background:#2C3E50" onclick="katAc('','TUM KITAPLAR')">TUMU</button>
+</div></div>
+<div id="v-kitaplar" style="display:none"><div class="bar"><button class="nav" onclick="ekran('v-ana')">Ana Sayfa</button><b id="kat-baslik"></b></div><div id="kitap-liste"></div></div>
+<div id="v-ara" style="display:none"><div class="bar"><button class="nav" onclick="ekran('v-ana')">Geri</button><b>Kulliyatta Ara</b></div><div class="bar"><input id="q" placeholder="Kelime yazin..."><button class="nav" onclick="araYap()">Ara</button></div><div id="ara-sonuc"></div></div>
+<div id="v-okuma" style="display:none"><div class="bar"><button class="nav" onclick="ekran('v-kitaplar')">Kitaplar</button><span id="sf-bilgi"></span></div><div id="metin-alan" class="metin"></div><div class="bar" style="margin-top:12px"><button class="nav" onclick="sayfaGit(curSno-1)">Onceki</button><button class="nav" onclick="sayfaGit(curSno+1)">Sonraki</button></div></div>
+<script>let curKid=0,curSno=1,maxSno=1;function ekran(id){["v-ana","v-kitaplar","v-ara","v-okuma"].forEach(x=>document.getElementById(x).style.display=(x===id?"block":"none"));}
+function katAc(flt,ad){document.getElementById("kat-baslik").innerText=ad;const list=JSON.parse(AndroidDB.kitaplariGetir(flt));document.getElementById("kitap-liste").innerHTML=list.map(k=>`<div class="item" onclick="kitapAc(${k.id})"><b>${k.baslik}</b><br><small>${k.yazar||""}</small></div>`).join("")||"Kitap bulunamadi.";ekran("v-kitaplar");}
+function kitapAc(kid,sno=1){curKid=kid;sayfaGit(sno);ekran("v-okuma");}
+function sayfaGit(s){if(s<1)return;const d=JSON.parse(AndroidDB.sayfaGetir(curKid,s));if(!d.icerik)return;curSno=s;maxSno=d.toplam||1;document.getElementById("sf-bilgi").innerText="Sayfa "+curSno+" / "+maxSno;document.getElementById("metin-alan").innerHTML=d.icerik+(d.dipnot?`<div class="dipnot"><b>Dipnot:</b>\n${d.dipnot}</div>`:"");window.scrollTo(0,0);}
+function araYap(){const q=document.getElementById("q").value.trim();if(!q)return;const res=JSON.parse(AndroidDB.ara(q));document.getElementById("ara-sonuc").innerHTML=res.map(r=>`<div class="item" onclick="kitapAc(${r.kid},${r.sno})"><b>${r.baslik} (s.${r.sno})</b><br><small>${r.ozet}...</small></div>`).join("")||"Sonuc bulunamadi.";}</script></body></html>
